@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Vocabulary Trainer · Unit 2</title>
+<style>
+  :root{
+    --bg:#F7F3E9;--bg2:#FBF9F3;--panel:#FFFFFF;--panel2:#EFE8D6;
+    --accent:#2F6F63;--accent-dim:#8FB9AF;--gold:#C97B3D;
+    --ink:#233240;--muted:#7C8B99;--green:#3E8E5B;--red:#D1495B;
+    --border:#E5DDC6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;
+    align-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));
+    user-select:none;}
+  .wrap{width:100%;max-width:480px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  h1{font-size:16px;margin:0;font-weight:700;color:var(--accent);letter-spacing:.2px}
+  .backbtn{font-size:13px;color:var(--muted);cursor:pointer;background:none;border:none;text-decoration:underline;padding:6px 0}
+  .icon-btn{font-size:13px;color:var(--accent);background:var(--panel2);border:1px solid var(--border);
+    border-radius:10px;padding:8px 10px;cursor:pointer;white-space:nowrap;font-weight:700}
+  .stats{font-size:11.5px;color:var(--muted);text-align:right;line-height:1.4;white-space:nowrap}
+  .progress-outer{height:8px;background:var(--panel2);border-radius:6px;overflow:hidden;margin:8px 0 14px}
+  .progress-inner{height:100%;width:0%;background:linear-gradient(90deg,var(--accent-dim),var(--accent));transition:width .4s}
+  .row{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+  .chip{flex:1;min-width:44px;text-align:center;font-size:13px;padding:9px 4px;border-radius:10px;
+    background:var(--panel);border:2px solid var(--border);color:var(--muted);cursor:pointer;font-weight:700}
+  .chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .lvldesc{font-size:12px;color:var(--muted);text-align:center;margin-bottom:12px;min-height:16px}
+  .card{position:relative;background:var(--panel);border-radius:16px;padding:24px 20px 20px;text-align:center;
+    box-shadow:0 6px 20px rgba(35,50,64,.08);border:1px solid var(--border);border-top:3px solid var(--accent)}
+  .prompt-label{font-size:12px;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+  .main-text{font-size:19px;font-weight:500;color:var(--ink);margin:6px 0 6px;line-height:1.55}
+  .main-text .gap{color:var(--gold);font-weight:800}
+  .sub-text{font-size:14px;color:var(--accent);margin-bottom:10px;min-height:18px;font-style:italic;line-height:1.4}
+  .wordbank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 16px;padding:12px;
+    background:var(--panel2);border-radius:12px;border:1px dashed var(--border)}
+  .wb-chip{font-size:19px;font-weight:800;color:var(--accent);background:#fff;border:2px solid var(--accent-dim);
+    border-radius:10px;padding:8px 14px;cursor:pointer}
+  .wb-chip:active{transform:scale(.96);background:var(--accent-dim);color:#fff}
+  input[type=text]{width:100%;font-size:19px;text-align:center;padding:13px 10px;
+    border:2px solid var(--border);border-radius:12px;background:var(--bg2);color:var(--ink);outline:none;margin-bottom:12px;}
+  input[type=text]:focus{border-color:var(--accent)}
+  .btn{width:100%;font-size:16px;font-weight:700;padding:14px;border:none;border-radius:12px;
+    cursor:pointer;margin-bottom:8px;color:#fff;background:var(--accent)}
+  .btn:active{transform:scale(.98)}
+  .btn.secondary{background:transparent;border:2px solid var(--border);color:var(--muted);font-size:14px;padding:10px;font-weight:600}
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .choice{font-size:16px;padding:15px 8px;border-radius:12px;background:var(--panel2);color:var(--ink);
+    cursor:pointer;border:2px solid transparent;font-weight:700;line-height:1.3}
+  .choice:active{transform:scale(.97)}
+  .choice.correct{background:var(--green);color:#fff;border-color:var(--green)}
+  .choice.wrong{background:var(--red);color:#fff;border-color:var(--red)}
+  .feedback{min-height:44px;margin:4px 0;font-size:15px;font-weight:600}
+  .feedback.ok{color:var(--green)}.feedback.no{color:var(--red)}
+  .correct-answer{font-size:18px;color:var(--ink);font-weight:800}
+  .stars{font-size:14px;letter-spacing:2px;margin-top:8px;min-height:18px}
+  .hidden{display:none!important}
+  .hint{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5;text-align:center;padding:0 6px}
+  footer{margin-top:18px;font-size:12px;color:var(--muted);text-align:center;line-height:1.6}
+  .reset{color:var(--muted);text-decoration:underline;cursor:pointer;font-size:12px}
+  .menu-title{font-size:22px;font-weight:800;color:var(--ink);text-align:center;margin:10px 0 6px}
+  .menu-sub{font-size:13px;color:var(--muted);text-align:center;margin-bottom:20px}
+  .task-card{background:var(--panel);border-radius:16px;padding:18px;margin-bottom:12px;cursor:pointer;
+    border:1px solid var(--border);border-left:4px solid var(--accent);display:flex;justify-content:space-between;align-items:center;
+    box-shadow:0 3px 10px rgba(35,50,64,.05)}
+  .task-card:active{transform:scale(.99)}
+  .task-card .t-name{font-size:15.5px;font-weight:700;color:var(--ink)}
+  .task-card .t-desc{font-size:12px;color:var(--muted);margin-top:3px}
+  .task-card .t-pct{font-size:15px;font-weight:800;color:var(--accent)}
+  .stamp{position:fixed;top:38%;left:50%;transform:translate(-50%,-50%) rotate(-8deg) scale(.5);opacity:0;
+    border:3px solid var(--accent);color:var(--accent);font-weight:800;font-size:20px;letter-spacing:3px;
+    padding:10px 24px;border-radius:10px;pointer-events:none;text-transform:uppercase;
+    background:rgba(255,255,255,.95);z-index:60}
+  .stamp.show{animation:stampIn 1s ease forwards}
+  @keyframes stampIn{
+    0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(.4)}
+    18%{opacity:1;transform:translate(-50%,-50%) rotate(-6deg) scale(1.08)}
+    70%{opacity:1;transform:translate(-50%,-50%) rotate(-6deg) scale(1)}
+    100%{opacity:0;transform:translate(-50%,-50%) rotate(-6deg) scale(1)}
+  }
+  .dict-overlay{position:fixed;inset:0;background:rgba(35,50,64,.45);z-index:70;display:flex;
+    align-items:flex-end;justify-content:center}
+  .dict-panel{width:100%;max-width:480px;max-height:78vh;background:var(--panel);border-radius:20px 20px 0 0;
+    padding:18px 18px max(18px,env(safe-area-inset-bottom));overflow-y:auto;border-top:3px solid var(--accent)}
+  .dict-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .dict-head h2{font-size:16px;color:var(--accent);margin:0}
+  .dict-close{background:var(--panel2);color:var(--muted);border:none;border-radius:10px;width:30px;height:30px;
+    font-size:16px;cursor:pointer}
+  .dict-group{font-size:11px;color:var(--gold);text-transform:uppercase;letter-spacing:1px;font-weight:800;
+    margin:14px 0 6px}
+  .dict-group:first-child{margin-top:0}
+  .dict-row{padding:8px 0;border-bottom:1px solid var(--border);text-align:left}
+  .dict-phrase{display:block;color:var(--ink);font-weight:700;font-size:14.5px}
+  .dict-def{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="menu">
+    <div class="menu-title">Vocabulary Trainer</div>
+    <div class="menu-sub">Unit 2 · Preparation for EGE · B2+</div>
+    <div id="taskList"></div>
+    <footer>Progress is saved on this device.<br>
+      <span class="reset" id="resetAll">Reset all progress</span></footer>
+  </div>
+
+  <div id="play" class="hidden">
+    <header>
+      <button class="backbtn" id="backBtn">← Tasks</button>
+      <button class="icon-btn hidden" id="dictBtn">📖 Dictionary</button>
+      <div class="stats" id="stats">—</div>
+    </header>
+    <div class="progress-outer"><div class="progress-inner" id="progress"></div></div>
+    <div class="row" id="levelRow"></div>
+    <div class="lvldesc" id="lvldesc"></div>
+
+    <div class="card">
+      <div class="prompt-label" id="promptLabel">—</div>
+      <div class="main-text" id="mainText"></div>
+      <div class="sub-text" id="subText"></div>
+      <div id="bankWrap" class="wordbank hidden"></div>
+
+      <div id="typeMode"><input type="text" id="answer" autocomplete="off" autocorrect="off"
+        autocapitalize="off" spellcheck="false" placeholder="your answer"></div>
+      <div id="choiceMode" class="hidden"><div class="choices" id="choices"></div></div>
+
+      <div class="feedback" id="feedback"></div>
+      <button class="btn" id="checkBtn">Check</button>
+      <button class="btn secondary hidden" id="nextBtn">Next →</button>
+      <div class="stars" id="stars"></div>
+    </div>
+    <div class="hint" id="hint"></div>
+  </div>
+
+  <div class="stamp" id="stamp">CORRECT ✓</div>
+
+  <div class="dict-overlay hidden" id="dictModal">
+    <div class="dict-panel">
+      <div class="dict-head"><h2>Phrasal verb dictionary</h2><button class="dict-close" id="dictClose">✕</button></div>
+      <div id="dictBody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== HELPERS ====================
+function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function buildChoiceOptions(correct,pool,n){
+  n=n||4;
+  const distractors=shuffle(pool.filter(x=>x.toLowerCase()!==correct.toLowerCase()));
+  return shuffle([correct,...distractors.slice(0,n-1)]);
+}
+function gapHtml(t){return t.replace("___","<span class='gap'>___</span>");}
+function norm(s){return s.toLowerCase().trim().replace(/\s+/g," ").replace(/[.,;:!?"'’]/g,"");}
+
+// ==================== DATA: PREPOSITIONAL PHRASES ====================
+const PP_A=[
+  {stem:"___ a farm",answer:"on"},
+  {stem:"___ work",answer:"at"},
+  {stem:"___ town",answer:"in"},
+  {stem:"___ university",answer:"at"},
+  {stem:"___ the country",answer:"in"},
+  {stem:"___ the right",answer:"on"},
+  {stem:"___ the left",answer:"on"},
+  {stem:"___ the North",answer:"in"},
+  {stem:"___ 17 Walkley Road",answer:"at"},
+  {stem:"___ the outskirts",answer:"on"},
+  {stem:"___ an island",answer:"on"},
+  {stem:"___ prison",answer:"in"},
+  {stem:"___ the back of the classroom",answer:"at",accepted:["on"]},
+  {stem:"___ the door",answer:"at"},
+  {stem:"___ the mountains",answer:"in"},
+  {stem:"___ the crossroads",answer:"at"},
+  {stem:"___ a queue",answer:"in"},
+  {stem:"___ school",answer:"at"},
+  {stem:"___ the suburbs",answer:"in"},
+  {stem:"___ a row",answer:"in"},
+  {stem:"___ Park Avenue",answer:"in",accepted:["on"]}
+];
+const PP_B=[
+  {sentence:"My friend asked me to meet her ___ the hospital reception at six, right after her shift ended.",answer:"at"},
+  {sentence:"The dusty old piano stood ___ the corner of the room, untouched for years.",answer:"in"},
+  {sentence:"If you want to hear the speaker clearly, you'd better sit ___ the front of the hall.",answer:"at"},
+  {sentence:"The new apartment complex is built right ___ the river, with balconies overlooking the water.",answer:"on"},
+  {sentence:"Thousands of protesters gathered ___ the streets of the capital to demand climate action.",answer:"in"},
+  {sentence:"He's been ___ hospital for two weeks now after the accident, but he's expected to be discharged soon.",answer:"in"},
+  {sentence:"There's a tiny bookshop ___ the corner that sells nothing but second-hand poetry.",answer:"on"},
+  {sentence:"A queue had already formed ___ front of the cinema an hour before the premiere.",answer:"in"}
+];
+const PP_C=[
+  {sentence:"The contractor promised the renovation would be finished ___ Tuesday at the very latest.",answer:"on"},
+  {sentence:"After the scandal, the athlete was banned from competing ___ life.",answer:"for"},
+  {sentence:"The flight has been delayed by three hours; ___ the meantime, passengers can use the lounge for free.",answer:"in"},
+  {sentence:"In the beginning, I thought the mysterious parcel was a mistake, but it turned out my sister had sent it ___ my birthday.",answer:"for"},
+  {sentence:"This textbook is completely ___ of date; it still claims Pluto is a planet.",answer:"out"},
+  {sentence:"The author includes a hand-drawn map of the kingdom ___ the beginning of the book.",answer:"at"},
+  {sentence:"From now ___, all deliveries will require a signature on arrival.",answer:"on"},
+  {sentence:"I haven't seen my cousins ___ ages, so we're finally meeting up at the weekend.",answer:"for"},
+  {sentence:"It seems a real shame to stay indoors ___ such a nice day.",answer:"on"},
+  {sentence:"She's not available at the moment, but she should be free ___ a while.",answer:"in"},
+  {sentence:"The old factory operates as a museum ___ day and hosts ghost tours at night.",answer:"by"},
+  {sentence:"You should know ___ now that he never replies to emails immediately.",answer:"by"}
+];
+const PREP_BANK=["in","on","at"];
+
+// ==================== DATA: PHRASAL VERBS (get / pull / throw) ====================
+const PV_ITEMS=[
+  {group:"GET",phrase:"get on with",definition:"to have a good relationship with someone",
+   sentence:"I really get ___ well with my new flatmate; we have the same taste in music.",
+   blank:"on",blankAccepted:["along"],phraseAccepted:["get on with","get along with"]},
+  {group:"GET",phrase:"get away",definition:"to escape",
+   sentence:"The thief managed to get ___ before the police even arrived at the scene.",blank:"away"},
+  {group:"GET",phrase:"get away with",definition:"to avoid being punished for something",
+   sentence:"I still can't believe he got ___ with cheating on the final exam and nobody noticed.",blank:"away"},
+  {group:"GET",phrase:"get by",definition:"to manage to live with the money or resources you have",
+   sentence:"It's hard to get ___ on a student budget in such an expensive city.",blank:"by"},
+  {group:"GET",phrase:"get over",definition:"to recover from something difficult or unpleasant",
+   sentence:"It took her several months to get ___ the loss of her job, but she's finally moved on.",blank:"over"},
+  {group:"PULL / THROW",phrase:"pull down",definition:"to demolish a building",
+   sentence:"The council decided to pull ___ the old cinema to build a shopping centre instead.",blank:"down"},
+  {group:"PULL / THROW",phrase:"pull over",definition:"to move a vehicle to the side of the road and stop",
+   sentence:"The police officer signalled for the driver to pull ___ immediately.",blank:"over"},
+  {group:"PULL / THROW",phrase:"throw away",definition:"to get rid of something you don't want",
+   sentence:"You should really throw ___ that broken umbrella instead of keeping it in the hallway.",
+   blank:"away",blankAccepted:["out"],phraseAccepted:["throw away","throw out"]}
+];
+const PV_GROUPS=["GET","PULL / THROW"];
+
+// ==================== DATA: WORDS WITH PREPOSITIONS ====================
+const WP_COLLOC=[
+  {stem:"amazed ___",answer:"at",accepted:["by"]},
+  {stem:"careful ___",answer:"with",accepted:["of","about"]},
+  {stem:"crowded ___",answer:"with"},
+  {stem:"fed up ___",answer:"with"},
+  {stem:"ready ___",answer:"for"},
+  {stem:"satisfied ___",answer:"with"},
+  {stem:"a description ___",answer:"of"},
+  {stem:"a failure ___",answer:"in"},
+  {stem:"a search ___",answer:"for"},
+  {stem:"a solution ___",answer:"to"},
+  {stem:"distinguish ___ two things",answer:"between"},
+  {stem:"experiment ___",answer:"with"},
+  {stem:"glance ___",answer:"at"},
+  {stem:"hear ___ something (have information)",answer:"about",accepted:["of"]},
+  {stem:"hear ___ somebody (get news)",answer:"from"},
+  {stem:"join ___",answer:"in"},
+  {stem:"regard somebody ___",answer:"as"},
+  {stem:"remind somebody ___ something",answer:"about",accepted:["of"]},
+  {stem:"smile ___ somebody",answer:"at",accepted:["to"]},
+  {stem:"specialise ___",answer:"in"},
+  {stem:"stare ___",answer:"at"},
+  {stem:"vote ___",answer:"for",accepted:["against"]}
+];
+const WP_BANK=["at","on","in","with","of","about","for","to","between","as","from"];
+const WP_SENTENCES=[
+  {sentence:"Can you remind me ___ the meeting tomorrow morning? I always forget things like that.",answer:"about",accepted:["of"]},
+  {sentence:"I haven't heard ___ him since he moved abroad last year.",answer:"from"},
+  {sentence:"The witness gave the police a detailed description ___ the suspect.",answer:"of"},
+  {sentence:"The beach was completely crowded ___ tourists during the summer holidays.",answer:"with"},
+  {sentence:"Scientists are still searching for a solution ___ the plastic pollution crisis.",answer:"to"},
+  {sentence:"\"There was clearly a failure ___ communication,\" the manager admitted after the project collapsed.",answer:"in"},
+  {sentence:"Everyone on the train was staring ___ their phones instead of talking to each other.",answer:"at"},
+  {sentence:"Have you heard ___ the new restaurant that just opened downtown?",answer:"about"},
+  {sentence:"Rescue teams continued their search ___ survivors throughout the night.",answer:"for"},
+  {sentence:"This song always reminds me ___ my first summer at university.",answer:"of"}
+];
+
+// ==================== DATA: WORDS EASILY CONFUSED ====================
+const CONFUSED={
+  A:{bank:["look","see","watch","notice","regard","stare","glance","observe"],items:[
+    {sentence:"Scientists carefully ___ the chimpanzees' behaviour for months before publishing their findings.",answer:"observed"},
+    {sentence:"Did you ___ anything strange about her behaviour at the party last night?",answer:"notice",accepted:["see"]},
+    {sentence:"The old professor was widely ___ as one of the greatest minds of his generation.",answer:"regarded"},
+    {sentence:"___ before you leap — that's the advice my grandfather always gave me.",answer:"look"},
+    {sentence:"It's rude to ___ at people just because they look different.",answer:"stare"},
+    {sentence:"We ___ the entire match from the front row last night.",answer:"watched",accepted:["saw"]},
+    {sentence:"She ___ at her watch nervously, aware that the train was about to leave.",answer:"glanced",accepted:["looked"]},
+    {sentence:"He walked straight past his old friend without even ___ him.",answer:"noticing"},
+    {sentence:"He ___ over his shoulder to make sure nobody was following him.",answer:"glanced",accepted:["looked"]}
+  ]},
+  B:{bank:["find out","invent","discover","detect"],items:[
+    {sentence:"The new airport software can ___ even the smallest security breaches within seconds.",answer:"detect"},
+    {sentence:"\"I need to ___ what really happened at that meeting,\" she said firmly.",answer:"find out"},
+    {sentence:"Archaeologists recently ___ an ancient shipwreck off the coast of Sicily.",answer:"discovered",accepted:["discover"]},
+    {sentence:"The teenager ___ a simple device that could purify water using only solar power.",answer:"invented",accepted:["invent"]}
+  ]},
+  C:{bank:["explore","investigate","look for","look up","research"],items:[
+    {sentence:"Detectives were sent to ___ the mysterious disappearance of the antique painting.",answer:"investigate"},
+    {sentence:"She spent two years doing ___ on renewable energy before publishing her thesis.",answer:"research"},
+    {sentence:"If you don't know the word, just ___ it in a dictionary.",answer:"look up"},
+    {sentence:"We spent the whole afternoon ___ a parking space in the city centre.",answer:"looking for",accepted:["look for"]},
+    {sentence:"The documentary follows a team of divers as they ___ an underwater cave system.",answer:"explore"}
+  ]},
+  D:{bank:["attempt","effort","trial","experiment"],items:[
+    {sentence:"It took a huge ___ to finish the marathon in under four hours.",answer:"effort"},
+    {sentence:"The new vaccine is currently undergoing clinical ___ before it can be approved.",answer:"trials",accepted:["trial"]},
+    {sentence:"This was her third ___ to pass the driving test, and finally she succeeded.",answer:"attempt"},
+    {sentence:"The students conducted a series of ___ to test the effect of light on plant growth.",answer:"experiments",accepted:["experiment"]},
+    {sentence:"The gym is offering a free one-week ___ period before customers have to pay.",answer:"trial"}
+  ]},
+  E:{bank:["audience","spectators","viewers","sightseers","onlookers","witnesses"],items:[
+    {sentence:"Thousands of ___ packed the stadium to watch the cup final.",answer:"spectators"},
+    {sentence:"A small crowd of curious ___ gathered around the street performer.",answer:"onlookers"},
+    {sentence:"During the summer, the old town fills up with ___ taking photos of every corner.",answer:"sightseers"},
+    {sentence:"The comedian struggled to make the ___ laugh during his first show.",answer:"audience"},
+    {sentence:"Police are appealing for ___ who saw the accident to come forward.",answer:"witnesses"},
+    {sentence:"The show attracted millions of ___ around the world for its final episode.",answer:"viewers"}
+  ]},
+  F:{bank:["memorise","remind","recall","recognise"],items:[
+    {sentence:"I almost didn't ___ him at the reunion — he's changed so much since school.",answer:"recognise"},
+    {sentence:"Actors often have to ___ pages of dialogue in just a few days.",answer:"memorise"},
+    {sentence:"Please ___ me to call the dentist first thing tomorrow morning.",answer:"remind"},
+    {sentence:"I can't quite ___ where I left my keys this morning.",answer:"recall"}
+  ]},
+  G:{bank:["view","sight","image","vision","scene"],items:[
+    {sentence:"After the accident, his ___ in one eye was permanently affected.",answer:"vision",accepted:["sight"]},
+    {sentence:"From the top of the tower, you get a breathtaking ___ of the entire city.",answer:"view"},
+    {sentence:"As soon as the dog caught ___ of the postman, it started barking wildly.",answer:"sight"},
+    {sentence:"We only had one day in Rome, so we tried to see as many ___ as possible.",answer:"sights",accepted:["sight"]},
+    {sentence:"Firefighters arrived at the ___ within minutes of the alarm being raised.",answer:"scene"},
+    {sentence:"The company is working hard to improve its public ___ after the scandal.",answer:"image"},
+    {sentence:"Witnesses described the ___ as complete chaos, with people running in every direction.",answer:"scene"},
+    {sentence:"The politician was asked to share her ___ on the government's new tax proposal.",answer:"views",accepted:["view"]}
+  ]}
+};
+
+// ==================== TASKS ====================
+const TASK_PREP={
+  id:"prep",name:"Prepositional Phrases",desc:"in / on / at → sentences",
+  itemsFor(level){return level==="A"?PP_A:level==="B"?PP_B:PP_C;},
+  levels:{
+    A:{desc:"Level A · fixed phrases",label:"Choose the correct preposition:",mode:"choice",
+        prompt(it){return{main:gapHtml(it.stem),sub:""};},
+        correct(it){return{value:it.answer,accepted:[it.answer,...(it.accepted||[])]};},
+        options(it){return shuffle(PREP_BANK.slice());}},
+    B:{desc:"Level B · sentences",label:"Type the missing preposition:",mode:"type",
+        prompt(it){return{main:gapHtml(it.sentence),sub:""};},
+        correct(it){return{value:it.answer,accepted:[it.answer,...(it.accepted||[])]};},
+        hint:"One preposition only."},
+    C:{desc:"Level C · sentences",label:"Type the missing preposition:",mode:"type",
+        prompt(it){return{main:gapHtml(it.sentence),sub:""};},
+        correct(it){return{value:it.answer,accepted:[it.answer,...(it.accepted||[])]};},
+        hint:"One preposition only."}
+  }
+};
+const TASK_PV={
+  id:"pv",name:"Phrasal Verbs: get / pull / throw",desc:"match → sentence → produce",dictionary:true,
+  itemsFor(){return PV_ITEMS;},
+  levels:{
+    1:{desc:"Level 1 · match the definition",label:"Which phrasal verb matches this definition?",mode:"choice",
+        prompt(it){return{main:it.definition,sub:""};},
+        correct(it){return{value:it.phrase,accepted:it.phraseAccepted||[it.phrase]};},
+        options(it){return buildChoiceOptions(it.phrase,PV_ITEMS.map(p=>p.phrase));}},
+    2:{desc:"Level 2 · complete the sentence",label:"Type the missing word:",mode:"type",
+        prompt(it){return{main:gapHtml(it.sentence),sub:it.definition};},
+        correct(it){return{value:it.blank,accepted:[it.blank,...(it.blankAccepted||[])]};},
+        hint:"One word only — the missing particle."},
+    3:{desc:"Level 3 · produce the phrasal verb",label:"Type the full phrasal verb:",mode:"type",
+        prompt(it){return{main:it.definition,sub:""};},
+        correct(it){return{value:it.phrase,accepted:it.phraseAccepted||[it.phrase]};},
+        hint:"Base form, e.g. 'get by'."}
+  }
+};
+const TASK_WPREP={
+  id:"wprep",name:"Words with Prepositions",desc:"collocations → sentences",
+  itemsFor(level){return level==="1"?WP_COLLOC:WP_SENTENCES;},
+  levels:{
+    1:{desc:"Level 1 · collocations",label:"Choose the correct preposition:",mode:"choice",
+        prompt(it){return{main:gapHtml(it.stem),sub:""};},
+        correct(it){return{value:it.answer,accepted:[it.answer,...(it.accepted||[])]};},
+        options(it){return buildChoiceOptions(it.answer,WP_BANK);}},
+    2:{desc:"Level 2 · sentences",label:"Type the missing preposition:",mode:"type",
+        prompt(it){return{main:gapHtml(it.sentence),sub:""};},
+        correct(it){return{value:it.answer,accepted:[it.answer,...(it.accepted||[])]};},
+        hint:"One preposition only."}
+  }
+};
+const TASK_CONFUSED={
+  id:"confused",name:"Words Easily Confused",desc:"choose the right word from the group",
+  itemsFor(level){return CONFUSED[level].items;},
+  levels:Object.keys(CONFUSED).reduce((acc,letter)=>{
+    acc[letter]={desc:"Group "+letter,label:"Fill in the gap with a word from the box below:",mode:"type",
+      bank:CONFUSED[letter].bank,
+      prompt(it){return{main:gapHtml(it.sentence),sub:""};},
+      correct(it){return{value:it.answer,accepted:[it.answer,...(it.accepted||[])]};},
+      hint:"Tap a word below to insert it, then edit if needed."};
+    return acc;
+  },{})
+};
+const TASKS=[TASK_PREP,TASK_PV,TASK_WPREP,TASK_CONFUSED];
+
+// ==================== STORAGE ====================
+const KEY="ege_unit2_light_v2";
+let store=loadStore();
+let task=null,level=null,current=null,answered=false;
+
+function loadStore(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.tasks)return s;}catch(e){}return{tasks:{}};}
+function saveStore(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
+function taskState(t){
+  if(!store.tasks[t.id]){
+    const cards={};
+    Object.keys(t.levels).forEach(l=>{t.itemsFor(l).forEach((it,i)=>cards[l+"_"+i]={ease:2.5,interval:0,due:0,reps:0,mastery:0});});
+    store.tasks[t.id]={cards,step:0,answers:0,level:Object.keys(t.levels)[0]};
+    saveStore();
+  }
+  return store.tasks[t.id];
+}
+
+// ==================== SM-2-LIKE PICK ====================
+function pick(){
+  const ts=taskState(task);const items=task.itemsFor(level);
+  const pool=items.map((it,i)=>({i,it,card:ts.cards[level+"_"+i]}));
+  const due=pool.filter(p=>p.card.due<=ts.step);
+  const base=due.length?due:pool;
+  const sorted=base.slice().sort((a,b)=>{
+    if(a.card.mastery!==b.card.mastery)return a.card.mastery-b.card.mastery;
+    if(a.card.ease!==b.card.ease)return a.card.ease-b.card.ease;
+    return Math.random()-0.5;});
+  const top=sorted.slice(0,Math.min(5,sorted.length));
+  return top[Math.floor(Math.random()*top.length)];
+}
+function upd(card,ok){
+  card.reps++;
+  if(ok){card.ease=Math.min(3,card.ease+0.1);card.interval=card.interval===0?2:Math.round(card.interval*card.ease);card.mastery=Math.min(5,card.mastery+1);}
+  else{card.ease=Math.max(1.3,card.ease-0.25);card.interval=1;card.mastery=Math.max(0,card.mastery-1);}
+  card.due=taskState(task).step+card.interval;
+}
+function levelMastery(t,l){const ts=taskState(t);const items=t.itemsFor(l);let s=0;
+  items.forEach((it,i)=>s+=ts.cards[l+"_"+i].mastery);
+  return items.length?Math.round((s/(items.length*5))*100):0;}
+function taskMastery(t){const keys=Object.keys(t.levels);let tot=0;keys.forEach(l=>tot+=levelMastery(t,l));return Math.round(tot/keys.length);}
+
+// ==================== RENDER ====================
+const el=id=>document.getElementById(id);
+
+function renderMenu(){
+  el("menu").classList.remove("hidden");el("play").classList.add("hidden");
+  const list=el("taskList");list.innerHTML="";
+  TASKS.forEach(t=>{
+    const pct=taskMastery(t);
+    const d=document.createElement("div");d.className="task-card";
+    d.innerHTML="<div><div class='t-name'>"+t.name+"</div><div class='t-desc'>"+t.desc+"</div></div><div class='t-pct'>"+pct+"%</div>";
+    d.onclick=()=>openTask(t);
+    list.appendChild(d);
+  });
+}
+function openTask(t){
+  task=t;const ts=taskState(t);level=ts.level||Object.keys(t.levels)[0];
+  el("menu").classList.add("hidden");el("play").classList.remove("hidden");
+  el("dictBtn").classList.toggle("hidden",!t.dictionary);
+  const lr=el("levelRow");lr.innerHTML="";
+  Object.keys(t.levels).forEach(l=>{
+    const c=document.createElement("div");c.className="chip"+(l===level?" active":"");
+    c.textContent=l;c.dataset.lvl=l;
+    c.onclick=()=>{level=l;ts.level=level;saveStore();render();};
+    lr.appendChild(c);
+  });
+  render();
+}
+function render(){
+  const L=task.levels[level];
+  document.querySelectorAll("#levelRow .chip").forEach(c=>c.classList.toggle("active",c.dataset.lvl===level));
+  el("lvldesc").textContent=L.desc;el("promptLabel").textContent=L.label;
+  current=pick();const it=current.it;
+  const p=L.prompt(it);
+  el("mainText").innerHTML=p.main;el("subText").textContent=p.sub||"";
+  el("feedback").textContent="";el("feedback").className="feedback";
+  el("answer").value="";answered=false;
+  el("checkBtn").classList.remove("hidden");el("nextBtn").classList.add("hidden");
+  stars(current.card.mastery);updStats();
+
+  const bw=el("bankWrap");
+  if(L.bank){
+    bw.classList.remove("hidden");bw.innerHTML="";
+    L.bank.forEach(w=>{
+      const c=document.createElement("div");c.className="wb-chip";c.textContent=w;
+      c.onclick=()=>{el("answer").value=w;el("answer").focus();};
+      bw.appendChild(c);
+    });
+  }else{bw.classList.add("hidden");bw.innerHTML="";}
+
+  if(L.mode==="choice"){
+    el("typeMode").classList.add("hidden");el("choiceMode").classList.remove("hidden");el("checkBtn").classList.add("hidden");
+    const opts=L.options(it);
+    const box=el("choices");box.innerHTML="";
+    opts.forEach(o=>{const b=document.createElement("div");b.className="choice";b.textContent=o;b.onclick=()=>choiceAns(b,o);box.appendChild(b);});
+    el("hint").textContent="";
+  }else{
+    el("typeMode").classList.remove("hidden");el("choiceMode").classList.add("hidden");el("checkBtn").classList.remove("hidden");
+    el("hint").textContent=typeof L.hint==="function"?L.hint(it):(L.hint||"");
+    setTimeout(()=>el("answer").focus(),80);
+  }
+}
+function stars(m){el("stars").textContent="★".repeat(m)+"☆".repeat(5-m);
+  el("stars").style.color=m>=4?"var(--green)":m>=2?"var(--gold)":"var(--muted)";}
+function updStats(){const lm=levelMastery(task,level);const ts=taskState(task);
+  el("stats").innerHTML="Level "+level+": "+lm+"%<br>Answers: "+ts.answers;
+  el("progress").style.width=lm+"%";}
+
+function afterAnswer(ok){
+  upd(current.card,ok);const ts=taskState(task);ts.step++;ts.answers++;saveStore();
+  stars(current.card.mastery);el("nextBtn").classList.remove("hidden");updStats();
+  if(ok)showStamp();
+}
+function showStamp(){const s=el("stamp");s.classList.remove("show");void s.offsetWidth;s.classList.add("show");}
+
+function choiceAns(btn,chosen){
+  if(answered)return;answered=true;
+  const L=task.levels[level];const corr=L.correct(current.it);
+  const accepted=corr.accepted.map(norm);
+  const ok=accepted.includes(norm(chosen));
+  document.querySelectorAll(".choice").forEach(c=>{
+    if(accepted.includes(norm(c.textContent)))c.classList.add("correct");
+    else if(c===btn&&!ok)c.classList.add("wrong");});
+  el("feedback").className="feedback "+(ok?"ok":"no");
+  el("feedback").innerHTML=ok?"✓ Correct!":"✗ Correct answer: <b>"+corr.value+"</b>";
+  el("checkBtn").classList.add("hidden");
+  afterAnswer(ok);
+}
+function doCheck(){
+  if(answered)return;const inp=el("answer").value;if(!inp.trim())return;
+  const L=task.levels[level];const corr=L.correct(current.it);
+  const ok=corr.accepted.map(norm).includes(norm(inp));
+  answered=true;
+  const fb=el("feedback");
+  if(ok){fb.className="feedback ok";fb.innerHTML="✓ Correct!";}
+  else{fb.className="feedback no";fb.innerHTML="✗ Correct answer: <span class='correct-answer'>"+corr.value+"</span>";}
+  el("checkBtn").classList.add("hidden");
+  afterAnswer(ok);
+}
+
+// ==================== DICTIONARY (phrasal verbs) ====================
+function openDict(){
+  const box=el("dictBody");box.innerHTML="";
+  PV_GROUPS.forEach(g=>{
+    const h=document.createElement("div");h.className="dict-group";h.textContent=g;box.appendChild(h);
+    PV_ITEMS.filter(it=>it.group===g).forEach(it=>{
+      const row=document.createElement("div");row.className="dict-row";
+      row.innerHTML="<span class='dict-phrase'>"+it.phrase+"</span><span class='dict-def'>"+it.definition+"</span>";
+      box.appendChild(row);
+    });
+  });
+  el("dictModal").classList.remove("hidden");
+}
+function closeDict(){el("dictModal").classList.add("hidden");}
+
+// ==================== EVENTS ====================
+el("checkBtn").onclick=doCheck;
+el("nextBtn").onclick=render;
+el("answer").addEventListener("keydown",e=>{if(e.key==="Enter"){answered?render():doCheck();}});
+el("backBtn").onclick=()=>{renderMenu();};
+el("dictBtn").onclick=openDict;
+el("dictClose").onclick=closeDict;
+el("dictModal").addEventListener("click",e=>{if(e.target.id==="dictModal")closeDict();});
+el("resetAll").onclick=()=>{if(confirm("Reset all progress for all tasks?")){store={tasks:{}};saveStore();renderMenu();}};
+
+renderMenu();
+</script>
+</body>
+</html>
